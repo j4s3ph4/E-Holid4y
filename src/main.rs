@@ -301,7 +301,7 @@ mod tests {
     #[test]
     fn rejects_control_characters() {
         let mut card = sample_card();
-        card.to = "Friend\\nInjected".into();
+        card.to = "Friend\nInjected".into();
         assert!(!valid_card(&card));
     }
 }
