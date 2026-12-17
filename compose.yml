@@ -1,0 +1,26 @@
+services:
+  holiday-card:
+    build:
+      context: .
+      dockerfile: Containerfile
+    container_name: holiday-card-studio
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "3000"
+      DATABASE_URL: "sqlite:///app/data/holiday-cards.db"
+      RUST_LOG: "info"
+    volumes:
+      - holiday_data:/app/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+volumes:
+  holiday_data:
