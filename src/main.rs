@@ -6,8 +6,8 @@ use axum::{
     Json, Router,
 };
 use serde::{Deserialize, Serialize};
-use sqlx::{sqlite::SqlitePoolOptions, SqlitePool};
-use std::{env, net::SocketAddr, time::Duration};
+use sqlx::{sqlite::{SqliteConnectOptions, SqlitePoolOptions}, SqlitePool};
+use std::{env, net::SocketAddr, str::FromStr, time::Duration};
 use tower_http::{compression::CompressionLayer, services::ServeDir, trace::TraceLayer};
 use tracing::{error, info};
 use uuid::Uuid;
@@ -201,16 +201,23 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let db_url = env::var("DATABASE_URL")
         .unwrap_or_else(|_| "sqlite://data/holiday-cards.db".into());
 
-    if let Some(parent) = db_url.strip_prefix("sqlite://")
-        .and_then(|path| std::path::Path::new(path).parent())
-    {
-        tokio::fs::create_dir_all(parent).await?;
+    let db_path = db_url
+        .strip_prefix("sqlite://")
+        .ok_or("DATABASE_URL must use the sqlite:// scheme")?;
+    if let Some(parent) = std::path::Path::new(db_path).parent() {
+        if !parent.as_os_str().is_empty() {
+            tokio::fs::create_dir_all(parent).await?;
+        }
     }
+
+    let sqlite_options = SqliteConnectOptions::from_str(&db_url)?
+        .create_if_missing(true)
+        .foreign_keys(true);
 
     let db = SqlitePoolOptions::new()
         .max_connections(5)
         .acquire_timeout(Duration::from_secs(5))
-        .connect(&db_url)
+        .connect_with(sqlite_options)
         .await?;
 
     sqlx::query(
@@ -253,4 +260,48 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .await?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sample_card() -> CardInput {
+        CardInput {
+            to: "A friend".into(),
+            from: "Me".into(),
+            msg: "Happy holidays!".into(),
+            holiday: "christmas".into(),
+            bg: "#112233".into(),
+            text_color: "#ffffff".into(),
+            font: "Georgia".into(),
+            emoji: "🎄 ✨".into(),
+        }
+    }
+
+    #[test]
+    fn accepts_valid_card() {
+        assert!(valid_card(&sample_card()));
+    }
+
+    #[test]
+    fn rejects_invalid_hex_colour() {
+        let mut card = sample_card();
+        card.bg = "red".into();
+        assert!(!valid_card(&card));
+    }
+
+    #[test]
+    fn rejects_oversized_message() {
+        let mut card = sample_card();
+        card.msg = "x".repeat(1201);
+        assert!(!valid_card(&card));
+    }
+
+    #[test]
+    fn rejects_control_characters() {
+        let mut card = sample_card();
+        card.to = "Friend\\nInjected".into();
+        assert!(!valid_card(&card));
+    }
 }
