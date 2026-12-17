@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101722">
+<meta name="description" content="Create, customise and share beautiful holiday greeting cards.">
+<title>E-Holid4y · Holiday Card Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#101722;--panel:#192333;--line:#344158;--text:#f5f7fb;--muted:#a8b3c5;--gold:#e8c477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#1a2639 0,transparent 40%),var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:1240px;margin:auto;padding:28px 24px 18px;display:flex;justify-content:space-between;align-items:center;gap:16px}.brand{font-weight:850;letter-spacing:.05em}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:13px}
+main{max-width:1240px;margin:auto;padding:12px 24px 42px;display:grid;grid-template-columns:minmax(300px,440px) 1fr;gap:32px;align-items:start}.panel{background:var(--panel);border:1px solid #2b394e;border-radius:20px;padding:24px;box-shadow:0 18px 50px #0003}
+h1{font-size:clamp(26px,4vw,40px);margin:4px 0 8px}h2{font-size:18px;margin:0 0 18px}.intro{color:var(--muted);margin:0 0 22px}
+label{display:block;font-size:12px;color:#c4ccda;margin:13px 0 6px}input,select,textarea{width:100%;border:1px solid var(--line);background:#0d121c;color:white;border-radius:10px;padding:11px 12px;font:inherit;min-width:0}textarea{resize:vertical;min-height:88px}.grid2,.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btnrow{margin-top:14px}button{border:0;border-radius:11px;padding:12px 14px;font-weight:750;cursor:pointer;background:var(--gold);color:#17130c}button.secondary{background:#263247;color:#fff;border:1px solid #3a4962}button:disabled{opacity:.55;cursor:wait}
+.preview-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:650px}.preview-label{align-self:flex-start;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.13em}
+#card{width:min(100%,420px);aspect-ratio:2/3;border-radius:24px;padding:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;box-shadow:0 22px 70px #0008;background:linear-gradient(150deg,#103d32,#a91e32);color:#fff}
+#card:before{content:"";position:absolute;inset:12px;border:1px solid #ffffff55;border-radius:16px;pointer-events:none}#cardEmoji{font-size:76px}#cardTitle{font:800 clamp(28px,4vw,42px)/1.1 Georgia,serif;margin:16px 0;z-index:1}#cardTo,#cardMsg,#cardFrom,#cardDeco{z-index:1;overflow-wrap:anywhere}#cardMsg{font-size:17px;line-height:1.55;white-space:pre-wrap}#cardFrom{margin-top:22px;font-weight:750}#cardDeco{font-size:27px;margin-top:18px}
+#status{min-height:20px;color:var(--muted);font-size:12px;text-align:center}.shareline{display:flex;gap:8px;width:100%}.shareline input{flex:1;min-width:0}.shareline button{white-space:nowrap}footer{text-align:center;color:#77849a;font-size:12px;padding:0 20px 30px}
+@media(max-width:800px){main{grid-template-columns:1fr;padding:8px 14px 30px;gap:18px}.preview-wrap{min-height:auto;padding:18px}.panel{padding:18px}header{padding:20px 16px}.tag{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand">E-HOLID<span>4Y</span></div><div class="tag">Make a moment memorable.</div></header>
+<main>
+<section class="panel">
+<h1>Create something <span style="color:var(--gold)">beautiful.</span></h1>
+<p class="intro">Design a personal greeting, preview it instantly and share it with someone special.</p>
+<label for="holiday">Occasion</label><select id="holiday"></select>
+<label for="to">Recipient</label><input id="to" maxlength="80" value="My Favorite Person">
+<label for="msg">Your message</label><textarea id="msg" maxlength="1200">Wishing you love, peace and beautiful moments!</textarea>
+<label for="from">From</label><input id="from" maxlength="80" value="With love">
+<div class="grid2"><div><label for="bg">Background colour</label><input type="color" id="bg" value="#ff0066"></div><div><label for="txt">Text colour</label><input type="color" id="txt" value="#ffffff"></div></div>
+<label for="font">Typography</label><select id="font"><option>Georgia</option><option>Arial</option><option>cursive</option><option>system-ui</option></select>
+<label for="emoji">Decorative emoji</label><input id="emoji" maxlength="32" value="✨ 🎉 💛">
+<label for="tone">Message style</label><div class="grid2"><select id="tone"><option value="warm">Warm</option><option value="funny">Funny</option><option value="emotional">Emotional</option><option value="formal">Formal</option></select><select id="lang"><option value="en">English</option><option value="pidgin">Naija Pidgin</option></select></div>
+<div class="btnrow"><button id="generate">✦ Write a message</button><button class="secondary" id="surprise">Surprise me</button></div>
+<label for="photo">Optional photo (preview only)</label><input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
+<div class="btnrow"><button id="download">Download PNG</button><button class="secondary" id="share">Create share link</button></div>
+<div class="shareline"><input id="shareLink" readonly placeholder="Your share link appears here"><button class="secondary" id="copy">Copy</button></div>
+<div id="status" role="status" aria-live="polite"></div>
+</section>
+<section class="preview-wrap"><div class="preview-label">Live card preview</div><article id="card"><div id="cardEmoji">🎄</div><div id="cardTo">To: My Favorite Person</div><h2 id="cardTitle">Merry Christmas!</h2><p id="cardMsg">Wishing you love, peace and beautiful moments!</p><div id="cardDeco">✨ 🎉 💛</div><div id="cardFrom">With love</div></article></section>
+</main>
+<footer>E-Holid4y · Built with Rust · Your uploaded photo stays in this browser.</footer>
+<script>
+const $=id=>document.getElementById(id);let holidays=[],photoUrl=null;
+async function api(url,options={}){const r=await fetch(url,options);if(!r.ok){let msg='Request failed.';try{msg=(await r.json()).error||msg}catch{}throw new Error(msg)}return r.json()}
+function status(message){$('status').textContent=message}
+async function init(){try{holidays=await api('/api/holidays');$('holiday').innerHTML=holidays.map(h=>'<option value="'+h.id+'">'+h.emoji+' '+h.name+'</option>').join('');const id=new URLSearchParams(location.search).get('card');if(id){const c=await api('/api/card/'+encodeURIComponent(id));for(const [k,v] of Object.entries({to:c.to,from:c.from,msg:c.msg,holiday:c.holiday,bg:c.bg,txt:c.text_color,font:c.font,emoji:c.emoji}))if($(k))$(k).value=v}render()}catch(e){status(e.message)}}
+function render(){const h=holidays.find(x=>x.id===$('holiday').value)||holidays[0];if(!h)return;const card=$('card');card.style.background=$('bg').value;card.style.color=$('txt').value;$('cardTo').textContent='To: '+$('to').value;$('cardTitle').textContent=h.greeting;$('cardTitle').style.fontFamily=$('font').value;$('cardMsg').textContent=$('msg').value;$('cardFrom').textContent=$('from').value;$('cardEmoji').textContent=h.emoji;$('cardDeco').textContent=$('emoji').value}
+['holiday','to','from','msg','bg','txt','font','emoji'].forEach(id=>$(id).addEventListener('input',render));
+$('generate').onclick=async()=>{try{$('generate').disabled=true;const x=await api('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({holiday:$('holiday').selectedOptions[0].text,to:$('to').value,tone:$('tone').value,lang:$('lang').value})});$('msg').value=x.message;render();status('Message created. Make it yours!')}catch(e){status(e.message)}finally{$('generate').disabled=false}};
+$('surprise').onclick=()=>{if(!holidays.length)return;const h=holidays[Math.floor(Math.random()*holidays.length)];$('holiday').value=h.id;const messages=['May joy find you in unexpected places.','More laughter, more love and less wahala!','Here is to fresh beginnings and beautiful memories.','You deserve all the good things coming your way.'];$('msg').value=messages[Math.floor(Math.random()*messages.length)];render();status('A little surprise, just for you.')};
+$('photo').onchange=e=>{if(photoUrl)URL.revokeObjectURL(photoUrl);const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){status('Photo must be 5 MB or smaller.');e.target.value='';return}photoUrl=URL.createObjectURL(f);let img=$('card').querySelector('img');if(!img){img=document.createElement('img');img.alt='Your local card photo';img.style.cssText='width:104px;height:104px;border-radius:50%;object-fit:cover;margin:12px;border:3px solid #fff';$('card').insertBefore(img,$('cardTitle'))}img.src=photoUrl;status('Photo added to this preview only; it is not uploaded or shared.')};
+$('download').onclick=()=>{try{const card=$('card'),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),r=card.getBoundingClientRect(),scale=3;canvas.width=r.width*scale;canvas.height=r.height*scale;ctx.scale(scale,scale);ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,r.width,r.height);ctx.fillStyle=$('txt').value;ctx.textAlign='center';ctx.font='bold 38px Georgia';ctx.fillText($('cardTitle').textContent,r.width/2,150);ctx.font='16px sans-serif';ctx.fillText($('cardTo').textContent,r.width/2,110);const words=$('msg').value.split(/\s+/);let line='',y=220;for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>r.width-60){ctx.fillText(line,r.width/2,y);line=w;y+=27}else line=test}if(line)ctx.fillText(line,r.width/2,y);ctx.font='bold 18px sans-serif';ctx.fillText($('cardFrom').textContent,r.width/2,r.height-90);ctx.font='32px sans-serif';ctx.fillText($('cardDeco').textContent,r.width/2,r.height-135);const a=document.createElement('a');a.download='e-holid4y-card.png';a.href=canvas.toDataURL('image/png');a.click();status('PNG exported.')}catch(e){status('Could not export this card.')}}
+$('share').onclick=async()=>{try{const body={to:$('to').value,from:$('from').value,msg:$('msg').value,holiday:$('holiday').value,bg:$('bg').value,text_color:$('txt').value,font:$('font').value,emoji:$('emoji').value};const x=await api('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});$('shareLink').value=location.origin+'/?card='+x.id;status('Share link created. Copy it to send your card.')}catch(e){status(e.message)}};
+$('copy').onclick=async()=>{if(!$('shareLink').value)return status('Create a share link first.');try{await navigator.clipboard.writeText($('shareLink').value);status('Link copied.')}catch{$('shareLink').select();status('Select and copy the link.')}};
+init();
+</script>
+</body>
+</html>
