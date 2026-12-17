@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: e-holid4y-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Containerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 3000
+      - key: DATABASE_URL
+        value: sqlite:///tmp/holiday-cards-demo.db
+      - key: RUST_LOG
+        value: info
